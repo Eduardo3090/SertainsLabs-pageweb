@@ -1,0 +1,36 @@
+{% extends "sertains_admin/base.html" %}
+{% block titulo %}Resumen{% endblock %}
+{% block contenido %}
+<h1>Resumen</h1>
+
+<div class="stats">
+  <a class="stat" href="{{ url_for('admin_sl.cobros', estado='por_confirmar') }}"><b>{{ por_confirmar|length }}</b><span>Pagos por confirmar</span></a>
+  <a class="stat" href="{{ url_for('admin_sl.cobros', estado='vencido') }}"><b>{{ vencidos|length }}</b><span>Cobros vencidos</span></a>
+  <a class="stat" href="{{ url_for('admin_sl.cobros', estado='pendiente') }}"><b>{{ proximos|length }}</b><span>Vencen en los próximos 7 días</span></a>
+  <a class="stat" href="{{ url_for('admin_sl.cambios', nuevos=1) }}"><b>{{ sin_revisar }}</b><span>Cambios de clientes sin revisar</span></a>
+</div>
+
+<div class="card">
+  <h3>Requieren tu atención</h3>
+  {% set atencion = por_confirmar + vencidos %}
+  {% if atencion %}
+  <table>
+    <tr><th>Cliente</th><th>Monto</th><th>Vence</th><th>Estado</th><th>Detalle</th><th></th></tr>
+    {% for cb in atencion %}{% include "sertains_admin/_fila_cobro.html" %}{% endfor %}
+  </table>
+  {% else %}<p class="vacio">Nada pendiente por ahora 🎉</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Últimos cambios hechos por clientes</h3>
+  {% if ultimos %}
+  <table>
+    <tr><th>Fecha</th><th>Sitio</th><th>Qué cambió</th></tr>
+    {% for c in ultimos %}
+    <tr><td>{{ c.momento.strftime('%d-%m %H:%M') }}</td><td>{{ c.sitio.nombre }}</td><td>{{ c.resumen }}</td></tr>
+    {% endfor %}
+  </table>
+  <p><a href="{{ url_for('admin_sl.cambios') }}">Ver todo el historial →</a></p>
+  {% else %}<p class="vacio">Aún no hay cambios registrados. Conecta los sitios en <a href="{{ url_for('admin_sl.sitios') }}">Sitios</a>.</p>{% endif %}
+</div>
+{% endblock %}

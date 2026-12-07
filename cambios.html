@@ -1,0 +1,54 @@
+{% extends "sertains_admin/base.html" %}
+{% block titulo %}Cambios en sitios{% endblock %}
+{% block contenido %}
+<h1>Cambios hechos por clientes</h1>
+
+<div class="card">
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+    <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <select name="sitio" onchange="this.form.submit()" style="width:auto">
+        <option value="">Todos los sitios</option>
+        {% for s in sitios %}<option value="{{ s.id }}" {{ 'selected' if sitio_id == s.id }}>{{ s.nombre }}</option>{% endfor %}
+      </select>
+      <label style="font-size:14px;white-space:nowrap"><input type="checkbox" name="nuevos" value="1" style="width:auto"
+        {{ 'checked' if solo_nuevos }} onchange="this.form.submit()"> Solo sin revisar</label>
+    </form>
+    <span style="flex:1"></span>
+    <form class="inline" method="post" action="{{ url_for('admin_sl.sincronizar_ahora') }}"
+          onsubmit="this.querySelector('button').textContent='Sincronizando…'">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      {% if sitio_id %}<input type="hidden" name="sitio" value="{{ sitio_id }}">{% endif %}
+      <button class="primary">Sincronizar ahora</button></form>
+    <form class="inline" method="post" action="{{ url_for('admin_sl.revisar_todo') }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}"><button>Marcar todo revisado</button></form>
+  </div>
+  <p><small>Se sincroniza solo una vez al día. Solo aparecen los cambios que el cliente <strong>publicó</strong> desde el editor.</small></p>
+</div>
+
+{% for c in cambios %}
+<div class="card" style="{{ 'opacity:.6' if c.revisado }}">
+  <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap">
+    <div>
+      <strong>{{ c.sitio.nombre }}</strong> · {{ c.pagina }}{% if c.seccion %} › {{ c.seccion }}{% endif %}<br>
+      <small>{{ c.momento.strftime('%d-%m-%Y %H:%M') }}{% if c.usuario %} · por {{ c.usuario }}{% endif %}</small>
+    </div>
+    <form class="inline" method="post" action="{{ url_for('admin_sl.marcar_revisado', cid=c.id) }}">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button>{{ '↺ No revisado' if c.revisado else '✓ Revisado' }}</button></form>
+  </div>
+  <p style="margin:10px 0 6px">{{ c.resumen }}</p>
+  {% set det = c.detalles|fromjson %}
+  {% if det %}
+  <table>
+    <tr><th>Campo</th><th>Antes</th><th>Después</th></tr>
+    {% for d in det %}
+    <tr><td>{{ d.campo }}</td><td><small>{{ d.antes if d.antes not in (None, '') else '—' }}</small></td>
+        <td>{{ d.despues if d.despues not in (None, '') else '—' }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% else %}
+<div class="card"><p class="vacio">No hay cambios para mostrar.</p></div>
+{% endfor %}
+{% endblock %}

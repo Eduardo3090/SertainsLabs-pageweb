@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Avisar pago · SertainsLabs</title>
+  <style>
+    body{font-family:Inter,system-ui,Arial,sans-serif;background:#f7f4ee;color:#111;margin:0;padding:24px}
+    .box{max-width:480px;margin:30px auto;background:#fff;border:1px solid #e8e1d2;border-radius:14px;padding:28px}
+    .logo{font-weight:700;font-size:18px;margin-bottom:18px}.logo span{color:#F26419}
+    h1{font-size:22px;margin:0 0 6px}
+    .monto{font-size:30px;font-weight:700;margin:14px 0 4px}
+    .datos{background:#f7f4ee;border-radius:10px;padding:14px 16px;font-size:14px;line-height:1.7;margin:18px 0;white-space:pre-line}
+    label{font-size:14px;font-weight:600;display:block;margin-top:16px}
+    input,textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:10px;border-radius:8px;border:1px solid #d6d0c4;font-family:inherit;font-size:14px}
+    button{width:100%;margin-top:20px;padding:13px;border:none;border-radius:10px;background:#F26419;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+    .ok{background:#dcfae6;color:#067647;border-radius:10px;padding:16px;font-size:15px}
+    .msg{background:#fee4e2;color:#b42318;border-radius:8px;padding:10px;font-size:14px}
+    small{color:#888}
+  </style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">Sertains<span>Labs</span></div>
+  {% for m in get_flashed_messages() %}<p class="msg">{{ m }}</p>{% endfor %}
+
+  <h1>Hola {{ cobro.cliente.nombre }}</h1>
+  <small>{{ cobro.cliente.servicio }} · vence el {{ cobro.fecha_vencimiento.strftime('%d-%m-%Y') }}</small>
+  <div class="monto">{{ cobro.monto|clp }}</div>
+
+  {% if cobro.pagado %}
+    <p class="ok">✅ Este pago ya está confirmado. ¡Gracias!</p>
+  {% elif cobro.reportado_en %}
+    <p class="ok">✅ Recibimos tu aviso el {{ cobro.reportado_en.strftime('%d-%m-%Y a las %H:%M') }}.
+      Vamos a revisar la transferencia y no te enviaremos más recordatorios por este cobro.</p>
+  {% else %}
+    {% if datos %}<div class="datos"><strong>Datos para transferencia</strong>
+{{ datos }}</div>{% endif %}
+    <form method="post" enctype="multipart/form-data"
+          onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').textContent='Enviando…'">
+      <label>Comprobante (opcional)
+        <input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+      <small>Foto o PDF, máximo 5 MB.</small>
+      <label>Comentario (opcional)
+        <textarea name="nota" rows="2" maxlength="500" placeholder="Ej: transferí desde la cuenta de mi socio"></textarea></label>
+      <button>Ya transferí</button>
+    </form>
+  {% endif %}
+</div>
+</body>
+</html>

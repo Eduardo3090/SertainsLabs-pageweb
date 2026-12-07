@@ -1,0 +1,49 @@
+{% extends "sertains_admin/base.html" %}
+{% block titulo %}Cobros{% endblock %}
+{% block contenido %}
+<h1>Cobros</h1>
+
+<div class="card">
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+    {% for clave, nombre in [('', 'Todos'), ('por_confirmar', 'Por confirmar'), ('vencido', 'Vencidos'), ('pendiente', 'Pendientes'), ('pagado', 'Pagados')] %}
+      <a class="btn {{ 'dark' if filtro == clave }}" href="{{ url_for('admin_sl.cobros', estado=clave or None) }}">{{ nombre }}</a>
+    {% endfor %}
+  </div>
+  {% if cobros %}
+  <table>
+    <tr><th>Cliente</th><th>Monto</th><th>Vence</th><th>Estado</th><th>Detalle</th><th></th></tr>
+    {% for cb in cobros %}{% include "sertains_admin/_fila_cobro.html" %}{% endfor %}
+  </table>
+  {% else %}<p class="vacio">No hay cobros en esta lista. Los cobros se crean solos al agregar clientes.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Clientes</h3>
+  {% if clientes %}
+  <table>
+    <tr><th>Nombre</th><th>Email</th><th>Servicio</th><th>Monto mensual</th><th>Día de cobro</th><th></th></tr>
+    {% for c in clientes %}
+    <tr style="{{ '' if c.activo else 'opacity:.45' }}">
+      <td>{{ c.nombre }}</td><td>{{ c.email }}</td><td>{{ c.servicio }}</td>
+      <td>{{ c.monto|clp }}</td><td>{{ c.dia_cobro }}</td>
+      <td><form class="inline" method="post" action="{{ url_for('admin_sl.toggle_cliente', cid=c.id) }}">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button>{{ 'Pausar' if c.activo else 'Reactivar' }}</button></form></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  <h3 style="margin-top:22px">Agregar cliente</h3>
+  <form method="post" action="{{ url_for('admin_sl.crear_cliente') }}" class="grid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="nombre" placeholder="Nombre" required>
+    <input name="email" type="email" placeholder="Email" required>
+    <input name="servicio" placeholder="Servicio (ej. Mantención web)">
+    <input name="monto" placeholder="Monto CLP (ej. 15000)" required>
+    <input name="dia_cobro" type="number" min="1" max="31" placeholder="Día de cobro" required>
+    <button class="primary">Agregar</button>
+  </form>
+  <p><small>¿Qué saldría hoy? <a href="{{ url_for('admin_sl.simular') }}" target="_blank">Simular sin enviar</a></small></p>
+</div>
+{% endblock %}

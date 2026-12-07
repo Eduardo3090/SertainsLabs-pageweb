@@ -1,0 +1,48 @@
+{% extends "sertains_admin/base.html" %}
+{% block titulo %}Sitios{% endblock %}
+{% block contenido %}
+<h1>Sitios conectados</h1>
+
+<div class="card">
+  {% if sitios %}
+  <table>
+    <tr><th>Sitio</th><th>Última sincronización</th><th>Estado</th><th></th></tr>
+    {% for s in sitios %}
+    <tr>
+      <td><strong>{{ s.nombre }}</strong><br><small><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.url }}</a></small></td>
+      <td>{{ s.ultima_sync.strftime('%d-%m-%Y %H:%M') if s.ultima_sync else 'Nunca' }}</td>
+      <td>{% if s.ultimo_error %}<span class="badge vencido">Error</span><br><small>{{ s.ultimo_error }}</small>
+          {% elif s.ultima_sync %}<span class="badge pagado">Conectado</span>
+          {% else %}<span class="badge pendiente">Sin probar</span>{% endif %}</td>
+      <td><div class="acciones">
+        <form class="inline" method="post" action="{{ url_for('admin_sl.sincronizar_ahora') }}"
+              onsubmit="this.querySelector('button').textContent='Probando…'">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="sitio" value="{{ s.id }}">
+          <button class="primary">Probar / sincronizar</button></form>
+        <form class="inline" method="post" action="{{ url_for('admin_sl.eliminar_sitio', sid=s.id) }}"
+              onsubmit="return confirm('¿Eliminar {{ s.nombre }} y su historial guardado?')">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="danger">Eliminar</button></form>
+      </div></td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}<p class="vacio">Todavía no hay sitios conectados.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h3>Conectar un sitio</h3>
+  <ol style="font-size:14px;line-height:1.7;margin-top:0">
+    <li>Instala <code>sertains_conexion.py</code> en el repo del cliente.</li>
+    <li>En Render (servicio del cliente) agrega la variable <code>SERTAINS_API_TOKEN</code> con este token:<br>
+        <input value="{{ token_sugerido }}" readonly onclick="this.select()" style="font-family:monospace;margin-top:4px"></li>
+    <li>Agrega el sitio aquí abajo con el <strong>mismo</strong> token y presiona “Probar”.</li>
+  </ol>
+  <form method="post" class="grid">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input name="nombre" placeholder="Nombre (ej. Megadiseños)" required>
+    <input name="url" placeholder="https://megadise-os.onrender.com" required>
+    <input name="token" placeholder="Token" value="{{ token_sugerido }}" required style="font-family:monospace">
+    <button class="primary">Agregar sitio</button>
+  </form>
+</div>
+{% endblock %}
