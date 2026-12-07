@@ -1,61 +1,35 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
+  {% include "sertains_admin/_head.html" %}
   <title>{% block titulo %}Admin{% endblock %} · SertainsLabs</title>
-  <style>
-    :root{--orange:#F26419;--ink:#111;--mid:#444;--muted:#888;--cream:#EDE2CC;--bg:#f7f4ee;--line:#e8e1d2}
-    *{box-sizing:border-box}
-    body{font-family:Inter,system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0}
-    header{background:var(--ink);color:#fff;padding:0 20px;position:sticky;top:0;z-index:5}
-    .top{max-width:1100px;margin:auto;display:flex;align-items:center;gap:18px;height:56px;overflow-x:auto}
-    .logo{font-weight:700;white-space:nowrap}.logo span{color:var(--orange)}
-    nav{display:flex;gap:4px;flex:1}
-    nav a{color:#ccc;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:14px;white-space:nowrap}
-    nav a.on,nav a:hover{background:#2a2a2a;color:#fff}
-    .salir{color:#aaa;font-size:13px;text-decoration:none;white-space:nowrap}
-    .num{background:var(--orange);color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;margin-left:4px}
-    main{max-width:1100px;margin:auto;padding:24px 20px 60px}
-    h1{font-size:24px;margin:0 0 18px}
-    h3{margin:0 0 14px;font-size:17px}
-    .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:20px;overflow-x:auto}
-    table{width:100%;border-collapse:collapse;font-size:14px}
-    th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
-    th,td{text-align:left;padding:9px 8px;border-bottom:1px solid #f0ebe0;vertical-align:top}
-    .badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;white-space:nowrap}
-    .pagado{background:#dcfae6;color:#067647}.pendiente{background:#f2f4f7;color:#475467}
-    .por_confirmar{background:#fff1e8;color:#c2410c}.vencido{background:#fee4e2;color:#b42318}
-    form.inline{display:inline}
-    button,.btn{padding:7px 13px;border-radius:8px;border:1px solid #d6d0c4;background:#fff;cursor:pointer;
-      font-size:13px;color:var(--ink);text-decoration:none;display:inline-block;font-family:inherit}
-    .primary{background:var(--orange);border-color:var(--orange);color:#fff}
-    .dark{background:var(--ink);border-color:var(--ink);color:#fff}
-    .danger{color:#b42318}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-    input,textarea,select{padding:9px 10px;border-radius:8px;border:1px solid #d6d0c4;font-size:14px;font-family:inherit;width:100%}
-    .flash{background:#fff1e8;border:1px solid #fbd3b8;padding:10px 14px;border-radius:8px;margin-bottom:10px;font-size:14px}
-    .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:20px}
-    .stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit}
-    .stat b{font-size:28px;display:block}.stat span{color:var(--muted);font-size:13px}
-    small,.muted{color:var(--muted)}
-    .vacio{color:var(--muted);font-size:14px;padding:8px 0}
-    .acciones{display:flex;gap:6px;flex-wrap:wrap}
-  </style>
 </head>
 <body>
-<header><div class="top">
-  <div class="logo">Sertains<span>Labs</span> · admin</div>
-  <nav>
-    <a href="{{ url_for('admin_sl.resumen') }}" class="{{ 'on' if seccion=='resumen' }}">Resumen</a>
-    <a href="{{ url_for('admin_sl.cobros') }}" class="{{ 'on' if seccion=='cobros' }}">Cobros</a>
-    <a href="{{ url_for('admin_sl.cambios') }}" class="{{ 'on' if seccion=='cambios' }}">Cambios en sitios</a>
-    <a href="{{ url_for('admin_sl.sitios') }}" class="{{ 'on' if seccion=='sitios' }}">Sitios</a>
-    <a href="{{ url_for('admin_sl.ajustes') }}" class="{{ 'on' if seccion=='ajustes' }}">Ajustes</a>
-  </nav>
-  <a class="salir" href="{{ url_for('admin_sl.logout') }}">Salir</a>
-</div></header>
-<main>
+<header class="adm-nav tex-light">
+  <div class="adm-nav-inner">
+    <a class="adm-logo" href="{{ url_for('admin_sl.resumen') }}">
+      <img src="{{ url_for('static', filename='img/logo-sertains-labs.webp') }}" alt="SertainsLabs" width="168" height="56">
+    </a>
+    <nav class="adm-links">
+      <a href="{{ url_for('admin_sl.resumen') }}" class="{{ 'on' if seccion=='resumen' }}">Resumen</a>
+      <a href="{{ url_for('admin_sl.cobros') }}" class="{{ 'on' if seccion=='cobros' }}">Cobros</a>
+      <a href="{{ url_for('admin_sl.cambios') }}" class="{{ 'on' if seccion=='cambios' }}">Cambios en sitios</a>
+      <a href="{{ url_for('admin_sl.sitios') }}" class="{{ 'on' if seccion=='sitios' }}">Sitios</a>
+      <a href="{{ url_for('admin_sl.ajustes') }}" class="{{ 'on' if seccion=='ajustes' }}">Ajustes</a>
+    </nav>
+    <a class="btn btn-salir" href="{{ url_for('admin_sl.logout') }}">Salir</a>
+  </div>
+</header>
+
+<section class="adm-hero tex-dark">
+  <div class="adm-hero-inner">
+    <span class="eyebrow">{% block eyebrow %}Panel de administración{% endblock %}</span>
+    <h1 class="adm-title">{% block encabezado %}{% endblock %}</h1>
+    {% block bajada %}{% endblock %}
+  </div>
+</section>
+
+<main class="adm-main">
   {% for m in get_flashed_messages() %}<div class="flash">{{ m }}</div>{% endfor %}
   {% block contenido %}{% endblock %}
 </main>

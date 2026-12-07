@@ -66,23 +66,35 @@ def _datos_transferencia_html():
     datos = Ajuste.leer("datos_transferencia").strip()
     if not datos:
         return ""
-    return ('<div style="background:#f4f6fb;border-radius:8px;padding:14px 16px;margin:18px 0;'
-            'font-size:14px;line-height:1.7"><strong>Datos para transferencia</strong><br>'
+    return ('<div style="background:#E4D6BB;border:1px dashed #D4C29C;border-radius:8px;padding:14px 16px;'
+            'margin:18px 0;font-size:14px;line-height:1.7;color:#111111">'
+            '<strong>Datos para transferencia</strong><br>'
             + escape(datos).replace("\n", "<br>") + "</div>")
 
 
 def _boton(texto, enlace):
-    return (f'<p style="margin:22px 0"><a href="{enlace}" style="background:#F26419;color:#fff;'
-            f'text-decoration:none;padding:12px 22px;border-radius:8px;font-weight:bold;'
-            f'display:inline-block">{texto}</a></p>')
+    return (f'<p style="margin:24px 0"><a href="{enlace}" style="background:#F26419;color:#EDE2CC;'
+            f'text-decoration:none;padding:13px 26px;border-radius:4px;font-weight:bold;'
+            f'font-family:Arial,Helvetica,sans-serif;display:inline-block">{texto}</a></p>')
 
 
 def _plantilla(titulo, cuerpo):
+    """Correo con la identidad del sitio: barra negra, fondo crema, título con serif."""
     return f"""
-    <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#1d2433">
-      <h2 style="margin:0 0 12px">{titulo}</h2>
-      {cuerpo}
-      <p style="font-size:13px;color:#6b7280;margin-top:28px">SertainsLabs SpA · sertainslabs.cl</p>
+    <div style="background:#EDE2CC;padding:24px 12px">
+      <div style="max-width:560px;margin:auto;background:#EDE2CC;border:1px solid #D4C29C;border-radius:12px;overflow:hidden">
+        <div style="background:#111111;padding:20px 28px">
+          <span style="font-family:Arial,Helvetica,sans-serif;font-weight:bold;font-size:20px;color:#EDE2CC">Sertains
+          <span style="color:#F26419">Labs</span></span>
+        </div>
+        <div style="padding:28px;font-family:Arial,Helvetica,sans-serif;color:#111111;font-size:15px;line-height:1.6">
+          <h2 style="font-family:Georgia,'Times New Roman',serif;font-weight:normal;font-size:26px;margin:0 0 16px;color:#111111">{titulo}</h2>
+          {cuerpo}
+        </div>
+        <div style="border-top:1px solid #D4C29C;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:12px;color:#888888">
+          SertainsLabs SpA · Ñuñoa, Santiago · <a href="https://www.sertainslabs.cl" style="color:#F26419">sertainslabs.cl</a>
+        </div>
+      </div>
     </div>"""
 
 
@@ -101,33 +113,32 @@ def correo_recordatorio(cobro, tipo, hoy):
         intro = f"te recordamos que <strong>hoy ({fecha})</strong> vence el pago de <strong>{servicio}</strong>."
     enlace = f"{url_sitio()}/pago/{cobro.token_pago}"
     cuerpo = (f"<p>Hola {escape(c.nombre)},</p><p>{intro}</p>"
-              f"<p style='font-size:20px;margin:10px 0'><strong>Monto: {clp(cobro.monto)}</strong></p>"
+              f"<p style='font-family:Georgia,serif;font-size:30px;margin:8px 0'>{clp(cobro.monto)}</p>"
               f"{_datos_transferencia_html()}"
               f"<p style='font-size:14px'>Cuando hagas la transferencia, avísanos con este botón "
               f"(puedes adjuntar el comprobante). Así dejamos de enviarte recordatorios:</p>"
               f"{_boton('Ya transferí', enlace)}"
-              f"<p style='font-size:13px;color:#6b7280'>Cualquier duda, responde este correo.</p>")
+              f"<p style='font-size:13px;color:#888888'>Cualquier duda, responde este correo.</p>")
     return asunto, _plantilla(titulo, cuerpo)
 
 
 def correo_resumen_proveedor(enviados):
+    celda = "padding:8px 10px;border-bottom:1px solid #D4C29C"
     filas = "".join(
-        f"<tr><td style='padding:6px 8px'>{escape(cb.cliente.nombre)}</td>"
-        f"<td style='padding:6px 8px'>{clp(cb.monto)}</td>"
-        f"<td style='padding:6px 8px'>{cb.fecha_vencimiento.strftime('%d-%m-%Y')}</td>"
-        f"<td style='padding:6px 8px'>{'4 días antes' if tipo == 'previo' else 'Vence HOY'}</td></tr>"
+        f"<tr><td style='{celda}'>{escape(cb.cliente.nombre)}</td>"
+        f"<td style='{celda}'>{clp(cb.monto)}</td>"
+        f"<td style='{celda}'>{cb.fecha_vencimiento.strftime('%d-%m-%Y')}</td>"
+        f"<td style='{celda}'>{'4 días antes' if tipo == 'previo' else 'Vence HOY'}</td></tr>"
         for cb, tipo in enviados
     )
-    html = f"""
-    <div style="font-family:Arial,Helvetica,sans-serif;color:#1d2433">
-      <h2>Recordatorios enviados — {hoy_chile().strftime('%d-%m-%Y')}</h2>
-      <table style="border-collapse:collapse;font-size:14px" border="1" cellspacing="0">
-        <tr style="background:#f4f6fb"><th style="padding:6px 8px">Cliente</th><th style="padding:6px 8px">Monto</th>
-        <th style="padding:6px 8px">Vence</th><th style="padding:6px 8px">Aviso</th></tr>{filas}
-      </table>
-      {_boton('Abrir admin', url_sitio() + '/admin/cobros')}
-    </div>"""
-    return f"Cobros: {len(enviados)} recordatorio(s) enviado(s) hoy", html
+    th = "padding:8px 10px;text-align:left;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#888888;border-bottom:2px solid #D4C29C"
+    cuerpo = (f"<p>Hoy se enviaron estos recordatorios de pago:</p>"
+              f"<table style='border-collapse:collapse;width:100%;font-size:14px'>"
+              f"<tr><th style='{th}'>Cliente</th><th style='{th}'>Monto</th><th style='{th}'>Vence</th>"
+              f"<th style='{th}'>Aviso</th></tr>{filas}</table>"
+              f"{_boton('Abrir admin', url_sitio() + '/admin/cobros')}")
+    return (f"Cobros: {len(enviados)} recordatorio(s) enviado(s) hoy",
+            _plantilla(f"Recordatorios del {hoy_chile().strftime('%d-%m-%Y')}", cuerpo))
 
 
 def avisar_reporte_a_proveedor(cobro):
@@ -156,7 +167,7 @@ def avisar_rechazo_a_cliente(cobro):
               f"por {escape(c.servicio)}. ¿Nos ayudas revisando si se realizó correctamente?</p>"
               f"{_datos_transferencia_html()}"
               f"{_boton('Volver a avisar mi pago', enlace)}"
-              f"<p style='font-size:13px;color:#6b7280'>Si ya está todo bien, responde este correo "
+              f"<p style='font-size:13px;color:#888888'>Si ya está todo bien, responde este correo "
               f"con el comprobante y lo revisamos.</p>")
     enviar_correo(c.email, f"No pudimos confirmar tu pago de {c.servicio}",
                   _plantilla("Revisemos tu pago", cuerpo))
