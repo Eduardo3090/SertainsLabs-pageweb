@@ -1,16 +1,19 @@
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 from datetime import datetime
 from integraciones.sheets import guardar_contacto
-import smtplib
 import os
+import secrets
+from html import escape
 import resend
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
 from sertainsbot import bot_bp
 from admin_sl import init_admin
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'tu-clave-secreta-cambia-esto-en-produccion')
+# SECRET_KEY firma las sesiones (admin). Debe venir de Render; si falta, se usa una
+# temporal al azar (las sesiones se cierran en cada reinicio, pero nunca una clave pública).
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY') or secrets.token_hex(32)
+if not os.environ.get('SECRET_KEY'):
+    print("[aviso] Falta SECRET_KEY en las variables de entorno")
 # Cache de 7 días para archivos estáticos (imágenes, CSS, JS) en el navegador/CDN
 app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 60 * 60 * 24 * 7
 
@@ -31,21 +34,22 @@ def add_cache_headers(response):
 resend.api_key = os.environ.get('RESEND_API_KEY')
 
 def enviar_correo_contacto(nombre, email_cliente, empresa, servicio, mensaje):
+    # escape(): evita que alguien inyecte HTML o enlaces falsos en el correo
     cuerpo_html = f"""
     <h2>Nueva solicitud desde sertainslabs.cl</h2>
-    <p><strong>Nombre completo:</strong> {nombre}</p>
-    <p><strong>Correo electrónico:</strong> {email_cliente}</p>
-    <p><strong>Empresa/Emprendimiento:</strong> {empresa or 'No especificado'}</p>
-    <p><strong>Servicio de interés:</strong> {servicio or 'No especificado'}</p>
+    <p><strong>Nombre completo:</strong> {escape(nombre)}</p>
+    <p><strong>Correo electrónico:</strong> {escape(email_cliente)}</p>
+    <p><strong>Empresa/Emprendimiento:</strong> {escape(empresa) or 'No especificado'}</p>
+    <p><strong>Servicio de interés:</strong> {escape(servicio) or 'No especificado'}</p>
     <p><strong>Mensaje del cliente:</strong></p>
-    <p>{mensaje}</p>
+    <p>{escape(mensaje)}</p>
     """
     try:
         resend.Emails.send({
-            "from": "Sertains Labs <onboarding@resend.dev>",
-            "to": ["sertainslabs@gmail.com"],
+            "from": os.environ.get("EMAIL_FROM", "Sertains Labs <onboarding@resend.dev>"),
+            "to": [os.environ.get("CONTACTO_EMAIL", "sertainslabs@gmail.com")],
             "reply_to": email_cliente,
-            "subject": f"Nueva solicitud de reunión - {nombre}",
+            "subject": f"Nueva solicitud de reunión - {nombre[:80]}",
             "html": cuerpo_html,
         })
         return True
