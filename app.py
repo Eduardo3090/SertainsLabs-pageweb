@@ -1,12 +1,13 @@
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 from datetime import datetime
-from sheets import guardar_contacto
+from integraciones.sheets import guardar_contacto
 import smtplib
 import os
 import resend
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 from sertainsbot import bot_bp
+from admin_sl import init_admin
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'tu-clave-secreta-cambia-esto-en-produccion')
@@ -15,6 +16,9 @@ app.config['SEND_FILE_MAX_AGE_DEFAULT'] = 60 * 60 * 24 * 7
 
 # SertainsBot: agente de WhatsApp (rutas /whatsapp/webhook)
 app.register_blueprint(bot_bp)
+
+# Admin oculto (/admin): cobros, avisos de pago (/pago/...) y cambios de los sitios de clientes
+init_admin(app)
 
 
 @app.after_request

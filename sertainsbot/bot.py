@@ -60,8 +60,8 @@ def _leer_archivo(nombre):
 
 
 # Instrucciones (cómo se comporta) + base de conocimiento (qué sabe)
-SYSTEM_PROMPT = _leer_archivo("sertainsbot_prompt.txt")
-_conocimiento = _leer_archivo("sertainsbot_conocimiento.md")
+SYSTEM_PROMPT = _leer_archivo("prompt.txt")
+_conocimiento = _leer_archivo("conocimiento.md")
 if _conocimiento:
     SYSTEM_PROMPT += "\n\n# BASE DE CONOCIMIENTO (tu única fuente de verdad sobre Sertains Labs)\n\n" + _conocimiento
 
@@ -233,7 +233,7 @@ def registrar_prospecto(datos, conv_id):
 
     # También queda en la misma planilla del formulario de contacto
     try:
-        from sheets import guardar_contacto
+        from integraciones.sheets import guardar_contacto
         guardar_contacto(nombre, datos.get("email") or datos.get("telefono") or canal,
                          f"[SertainsBot · {canal}] {datos.get('resumen', '')}", fecha)
     except Exception as e:
