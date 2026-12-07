@@ -1,14 +1,16 @@
 {% extends "sertains_admin/base.html" %}
 {% block titulo %}Ajustes{% endblock %}
+{% block eyebrow %}Configuración{% endblock %}
+{% block encabezado %}<em>Ajustes</em>{% endblock %}
 {% block contenido %}
-<h1>Ajustes</h1>
-<div class="card">
+<div class="card tex-light">
+  <span class="eyebrow" style="color:var(--orange)">Cobros</span>
   <h3>Datos de transferencia</h3>
-  <p><small>Aparecen en los correos de recordatorio y en la página donde el cliente avisa su pago.</small></p>
+  <p style="margin-bottom:1rem"><small>Aparecen en los correos de recordatorio y en la página donde el cliente avisa su pago.</small></p>
   <form method="post">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <textarea name="datos_transferencia" rows="7" placeholder="Banco: ...&#10;Tipo de cuenta: ...&#10;N° de cuenta: ...&#10;Titular: SertainsLabs SpA&#10;RUT: ...&#10;Correo: ...">{{ datos_transferencia }}</textarea>
-    <p><button class="primary">Guardar</button></p>
+    <p style="margin-top:1rem"><button class="primary">Guardar</button></p>
   </form>
 </div>
 {% endblock %}

@@ -1,9 +1,10 @@
 {% extends "sertains_admin/base.html" %}
 {% block titulo %}Sitios{% endblock %}
+{% block eyebrow %}Conexiones{% endblock %}
+{% block encabezado %}Sitios <em>conectados</em>{% endblock %}
+{% block bajada %}<p class="adm-sub">Los sitios de clientes desde donde se traen los cambios del modo editor.</p>{% endblock %}
 {% block contenido %}
-<h1>Sitios conectados</h1>
-
-<div class="card">
+<div class="card tex-light card-scroll">
   {% if sitios %}
   <table>
     <tr><th>Sitio</th><th>Última sincronización</th><th>Estado</th><th></th></tr>
@@ -29,12 +30,13 @@
   {% else %}<p class="vacio">Todavía no hay sitios conectados.</p>{% endif %}
 </div>
 
-<div class="card">
+<div class="card tex-light">
+  <span class="eyebrow" style="color:var(--orange)">Nuevo sitio</span>
   <h3>Conectar un sitio</h3>
-  <ol style="font-size:14px;line-height:1.7;margin-top:0">
-    <li>Instala <code>sertains_conexion.py</code> en el repo del cliente.</li>
-    <li>En Render (servicio del cliente) agrega la variable <code>SERTAINS_API_TOKEN</code> con este token:<br>
-        <input value="{{ token_sugerido }}" readonly onclick="this.select()" style="font-family:monospace;margin-top:4px"></li>
+  <ol class="pasos">
+    <li>El repo del cliente debe tener instalado <code>sertains_conexion.py</code>.</li>
+    <li>En Render (servicio del cliente) agrega la variable <code>SERTAINS_API_TOKEN</code> con este token:
+        <input value="{{ token_sugerido }}" readonly onclick="this.select()" style="font-family:monospace;margin-top:.4rem"></li>
     <li>Agrega el sitio aquí abajo con el <strong>mismo</strong> token y presiona “Probar”.</li>
   </ol>
   <form method="post" class="grid">

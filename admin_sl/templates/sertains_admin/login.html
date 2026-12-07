@@ -1,24 +1,18 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>Acceso</title>
-  <style>
-    body{font-family:Inter,system-ui,Arial,sans-serif;background:#f7f4ee;display:grid;place-items:center;min-height:100vh;margin:0}
-    form{background:#fff;padding:30px;border-radius:14px;border:1px solid #e8e1d2;width:310px}
-    .logo{font-weight:700;font-size:18px;margin-bottom:6px}.logo span{color:#F26419}
-    input,button{width:100%;padding:11px;margin-top:12px;border-radius:8px;border:1px solid #d6d0c4;font-size:15px;font-family:inherit}
-    button{background:#111;color:#fff;border:none;cursor:pointer}
-    .msg{color:#b42318;font-size:14px;margin:10px 0 0}
-  </style>
+  {% include "sertains_admin/_head.html" %}
+  <title>Acceso · SertainsLabs</title>
 </head>
-<body>
-  <form method="post">
-    <div class="logo">Sertains<span>Labs</span></div>
+<body class="solo tex-dark">
+  <form method="post" class="solo-card tex-light">
+    <img class="logo" src="{{ url_for('static', filename='img/logo-sertains-labs.webp') }}" alt="SertainsLabs" width="192" height="64">
+    <span class="eyebrow">Panel de administración</span>
+    <h1>Acceso <em style="color:var(--orange)">privado</em></h1>
     {% for m in get_flashed_messages() %}<p class="msg">{{ m }}</p>{% endfor %}
-    <input type="password" name="password" placeholder="Contraseña" required autofocus autocomplete="current-password">
-    <button>Entrar</button>
+    <label for="password">Contraseña</label>
+    <input id="password" type="password" name="password" required autofocus autocomplete="current-password">
+    <button class="submit">Entrar</button>
   </form>
 </body>
 </html>
